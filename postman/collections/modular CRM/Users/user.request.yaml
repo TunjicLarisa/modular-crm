@@ -16,4 +16,4 @@ auth:
   type: bearer
   credentials:
     token: "{{auth_secret_1ao3}}"
-order: 1000
+order: 5000

@@ -1,0 +1,20 @@
+$kind: http-request
+name: users
+description: ""
+url: http://localhost:8080/api/user
+method: GET
+headers:
+  Accept: "\tapplication/json"
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "email":"test@example.com",
+        "password":"password"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{auth_secret_1ao3}}"
+order: 4776
