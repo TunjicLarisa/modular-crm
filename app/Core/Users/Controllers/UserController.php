@@ -2,7 +2,9 @@
 
 namespace App\Core\Users\Controllers;
 
+use App\Core\Users\Profile\UserProfileService;
 use App\Core\Users\Requests\SaveUserRequest;
+use App\Core\Users\Resources\UserProfileResource;
 use App\Core\Users\Resources\UserResource;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -43,9 +45,14 @@ class UserController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(User $user): UserResource
-    {
-        return new UserResource($user);
+    public function show(
+        User $user,
+        UserProfileService $profileService
+    ): UserProfileResource {
+        return new UserProfileResource(
+            $user,
+            $profileService->getModuleData($user)
+        );
     }
 
     public function update(

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Core\Users\Profile\ProfileContributorRegistry;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -13,7 +14,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Share a single registry instance across the core and its modules.
+        $this->app->singleton(ProfileContributorRegistry::class);
     }
 
     /**
