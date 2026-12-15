@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tickets\Models;
 
+use App\Modules\Tickets\Enums\FiscalizationStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -27,6 +28,7 @@ class Order extends Model
             'unit_price_cents' => 'integer',
             'total_cents' => 'integer',
             'paid_at' => 'datetime',
+            'fiscalization_status' => FiscalizationStatus::class,
         ];
     }
 

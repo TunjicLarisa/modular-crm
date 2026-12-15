@@ -25,5 +25,7 @@ class TicketsServiceProvider extends ServiceProvider
         $registry->register(
             $this->app->make(TicketsProfileContributor::class)
         );
+
+        $this->loadRoutesFrom(__DIR__.'/../Routes/api.php');
     }
 }
