@@ -13,6 +13,11 @@ class TicketsServiceProvider extends ServiceProvider
 {
     public function boot(ProfileContributorRegistry $registry): void
     {
+        // Keep the module schema manageable even when the module is disabled.
+        $this->loadMigrationsFrom(
+            __DIR__.'/../Database/Migrations'
+        );
+
         if (! config('modules.tickets.enabled')) {
             return;
         }
