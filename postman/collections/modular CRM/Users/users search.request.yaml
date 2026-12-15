@@ -3,7 +3,7 @@ description: ""
 url: http://localhost:8080/api/user
 method: GET
 headers:
-  Accept: "\tapplication/json"
+  Accept: "application/json"
   Content-Type: application/json
 body:
   type: json
