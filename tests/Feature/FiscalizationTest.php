@@ -10,6 +10,7 @@ use App\Modules\Tickets\Models\Order;
 use App\Modules\Tickets\Services\Fiscalization\MockFiscalizationService;
 use App\Modules\Tickets\Services\TicketPurchaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\Queue;
 use RuntimeException;
 use Tests\TestCase;
@@ -18,9 +19,11 @@ class FiscalizationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function createPaidOrder(): Order
+    private function createPaidOrder(bool $fakeQueue = true): Order
     {
-        Queue::fake();
+        if ($fakeQueue) {
+            Queue::fake();
+        }
 
         $user = User::factory()->create();
 
@@ -165,5 +168,66 @@ class FiscalizationTest extends TestCase
             'idempotency_key' => 'ticketing-order-'.$order->id,
             'receipt_number' => $order->fiscalization_receipt_number,
         ]);
+    }
+
+    public function test_fiscalization_fails_after_maximum_attempts(): void
+    {
+        config(['queue.default' => 'database']);
+        $order = $this->createPaidOrder(false);
+
+        $service = new class extends MockFiscalizationService
+        {
+            protected function outcome(): int
+            {
+                return 2;
+            }
+        };
+
+        $this->app->instance(
+            MockFiscalizationService::class,
+            $service
+        );
+
+        $worker = app('queue.worker');
+        $options = new WorkerOptions;
+
+        try {
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                $job = Queue::connection('database')->pop();
+
+                $this->assertNotNull($job);
+                $this->assertSame($attempt, $job->attempts());
+
+                // The external service is expected to fail on every attempt.
+                $this->assertThrows(
+                    fn () => $worker->process('database', $job, $options),
+                    RuntimeException::class,
+                    'Fiscalization service unavailable.'
+                );
+
+                if ($attempt < 3) {
+                    $this->assertSame(
+                        FiscalizationStatus::Pending,
+                        $order->fresh()->fiscalization_status
+                    );
+
+                    $this->assertDatabaseHas('jobs', [
+                        'attempts' => $attempt,
+                    ]);
+
+                    $this->travel($attempt === 1 ? 6 : 16)->seconds();
+                }
+            }
+
+            $this->assertSame(
+                FiscalizationStatus::Failed,
+                $order->fresh()->fiscalization_status
+            );
+
+            $this->assertDatabaseCount('jobs', 0);
+            $this->assertDatabaseCount('mock_fiscalization_receipts', 0);
+        } finally {
+            $this->travelBack();
+        }
     }
 }
