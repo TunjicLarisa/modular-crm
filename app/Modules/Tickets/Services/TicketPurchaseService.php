@@ -54,7 +54,9 @@ class TicketPurchaseService
             $event->decrement('available_tickets', $quantity);
 
             // Store the fiscalization job atomically with the purchase.
-            FiscalizeOrder::dispatch($order->id);
+            FiscalizeOrder::dispatch($order->id)
+                ->onConnection('database')
+                ->beforeCommit();
 
             return $order->load(['event', 'tickets']);
 
