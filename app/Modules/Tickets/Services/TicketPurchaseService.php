@@ -5,6 +5,7 @@ namespace App\Modules\Tickets\Services;
 use App\Models\User;
 use App\Modules\Tickets\Enums\FiscalizationStatus;
 use App\Modules\Tickets\Exceptions\InsufficientTicketsException;
+use App\Modules\Tickets\Jobs\FiscalizeOrder;
 use App\Modules\Tickets\Models\Event;
 use App\Modules\Tickets\Models\Order;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,9 @@ class TicketPurchaseService
             );
 
             $event->decrement('available_tickets', $quantity);
+
+            // Store the fiscalization job atomically with the purchase.
+            FiscalizeOrder::dispatch($order->id);
 
             return $order->load(['event', 'tickets']);
 

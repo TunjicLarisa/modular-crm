@@ -2,8 +2,10 @@
 
 namespace App\Modules\Tickets\Models;
 
+use App\Models\User;
 use App\Modules\Tickets\Enums\FiscalizationStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
