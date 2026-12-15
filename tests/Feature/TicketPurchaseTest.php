@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Tickets\Jobs\FiscalizeOrder;
 use App\Modules\Tickets\Models\Event;
+use App\Modules\Tickets\Services\TicketPurchaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
@@ -107,5 +108,39 @@ class TicketPurchaseTest extends TestCase
         ])->assertUnauthorized();
 
         $this->assertDatabaseCount('ticketing_orders', 0);
+    }
+
+    public function test_user_can_view_own_order(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->create();
+        $event = $this->createEvent();
+
+        $order = app(TicketPurchaseService::class)
+            ->purchase($user, $event->id, 1);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson("/api/tickets/orders/{$order->id}")
+            ->assertOk()
+            ->assertJsonPath('data.id', $order->id);
+    }
+
+    public function test_user_cannot_view_another_users_order(): void
+    {
+        Queue::fake();
+
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $event = $this->createEvent();
+
+        $order = app(TicketPurchaseService::class)
+            ->purchase($owner, $event->id, 1);
+
+        Sanctum::actingAs($otherUser);
+
+        $this->getJson("/api/tickets/orders/{$order->id}")
+            ->assertForbidden();
     }
 }
