@@ -1,18 +1,14 @@
 $kind: http-request
 name: user/id
 description: ""
-url: http://localhost:8080/api/user
+url: http://localhost:8080/api/users/1
 method: GET
 headers:
-  Accept: "application/json"
+  Accept: application/json
   Content-Type: application/json
 body:
   type: json
-  content: |-
-    {
-        "email":"test@example.com",
-        "password":"password"
-    }
+  content: ""
 auth:
   type: bearer
   credentials:

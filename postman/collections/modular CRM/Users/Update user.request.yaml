@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:8080/api/users
+url: http://localhost:8080/api/users/2
 method: PUT
 headers:
   Accept: application/json
