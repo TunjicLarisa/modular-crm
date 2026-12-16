@@ -1,0 +1,17 @@
+$kind: http-request
+description: Revoke the current token and clear it from the collection. Run after testing.
+url: "{{base_url}}/api/logout"
+method: POST
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP status", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200, 204]);
+      });
+      if (pm.response.code >= 200 && pm.response.code < 300) {
+          pm.collectionVariables.set("token", "");
+      }
+    language: text/javascript
+order: 4000

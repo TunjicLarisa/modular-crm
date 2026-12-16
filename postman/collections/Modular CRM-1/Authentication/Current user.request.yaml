@@ -1,0 +1,14 @@
+$kind: http-request
+description: Return the authenticated user.
+url: "{{base_url}}/api/user"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP status", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200]);
+      });
+    language: text/javascript
+order: 2000

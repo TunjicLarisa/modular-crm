@@ -1,0 +1,14 @@
+$kind: http-request
+description: Administrator or profile owner. Includes data from enabled modules. Run Create user first or set user_id manually.
+url: "{{base_url}}/api/users/{{user_id}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP status", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200]);
+      });
+    language: text/javascript
+order: 5000

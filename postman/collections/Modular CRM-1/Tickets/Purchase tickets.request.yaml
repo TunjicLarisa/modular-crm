@@ -1,0 +1,30 @@
+$kind: http-request
+description: Simulated payment. Creates an order and queues fiscalization. The order ID is saved automatically. Run with enough stock (quantity 2).
+url: "{{base_url}}/api/tickets/events/{{event_id}}/purchase"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "quantity": 2
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP status", function () {
+          pm.expect(pm.response.code).to.be.oneOf([201]);
+      });
+      if (pm.response.code === 201) {
+          const order = pm.response.json().data;
+          pm.test("Created order has an ID", function () {
+              pm.expect(order.id).to.exist;
+          });
+          if (order && order.id != null) {
+              pm.collectionVariables.set("order_id", String(order.id));
+          }
+      }
+    language: text/javascript
+order: 2000

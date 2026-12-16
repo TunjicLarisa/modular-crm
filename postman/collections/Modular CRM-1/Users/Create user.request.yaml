@@ -1,0 +1,39 @@
+$kind: http-request
+description: Administrator only. A unique demo email is generated and the returned user ID is stored for the profile and update requests.
+url: "{{base_url}}/api/users"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Demo User",
+      "email": "{{user_email}}",
+      "password": "password123"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("user_email", "demo-" + pm.variables.replaceIn("{{$guid}}") + "@example.com");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP status", function () {
+          pm.expect(pm.response.code).to.be.oneOf([201]);
+      });
+      if (pm.response.code === 201) {
+          const result = pm.response.json();
+          const user = result.data || result.user || result;
+          pm.test("Created user has an ID", function () {
+              pm.expect(user.id).to.exist;
+          });
+          if (user.id != null) {
+              pm.collectionVariables.set("user_id", String(user.id));
+          }
+          if (user.email) {
+              pm.collectionVariables.set("user_email", user.email);
+          }
+      }
+    language: text/javascript
+order: 3000

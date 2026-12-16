@@ -1,0 +1,19 @@
+$kind: collection
+name: Modular CRM
+description: "Local API demo. Start the application and seed the database before use. Default base URL: http://localhost:8080. Send Login first, then the requests in order. Run the queue worker for fiscalization. Demo credentials are for local testing only. Do not share or commit an exported collection containing a populated access token. IDs can be changed in collection variables."
+variables:
+  base_url: http://localhost:8080
+  token: ""
+  login_email: test@example.com
+  login_password: password
+  user_id: "2"
+  user_email: ana@example.com
+  search_term: Ana
+  event_id: "1"
+  order_id: ""
+auth:
+  - id: 2adc024d-38e9-4b08-a566-2798e72475e0
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

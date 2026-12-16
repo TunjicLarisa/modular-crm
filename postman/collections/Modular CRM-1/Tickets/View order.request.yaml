@@ -1,0 +1,14 @@
+$kind: http-request
+description: Run Purchase tickets first. Only the owner or administrator can access the order. Re-send this request to check fiscalization status while the queue worker is running.
+url: "{{base_url}}/api/tickets/orders/{{order_id}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Expected HTTP status", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200]);
+      });
+    language: text/javascript
+order: 3000
